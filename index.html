@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Suivi des &amp;KR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14603a">
+<style>
+  :root { --fond:#f4faf6; --carte:#fff; --encre:#12301f; --doux:#557064; --trait:#cfe3d6; --accent:#14603a; --ok:#1f8a4c; --erreur:#a32121; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--fond); color:var(--encre); }
+  header { background:var(--accent); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  header h1 { margin:0; font-size:1.15rem; }
+  header button { background:transparent; border:1px solid #ffffff66; color:#fff; }
+  main { max-width:560px; margin:20px auto; padding:0 14px; }
+  main.large { max-width:1280px; }
+  .carte { background:var(--carte); border:1px solid var(--trait); border-radius:12px; padding:18px; margin-bottom:14px; }
+  h2 { margin:0 0 12px; font-size:1.05rem; }
+  label { display:block; font-weight:600; font-size:.9rem; margin:12px 0 4px; }
+  input, select, textarea, button { font:inherit; border-radius:8px; }
+  input[type=text], input[type=password], input[type=search], select, textarea { width:100%; padding:10px; border:1px solid var(--trait); background:#fff; color:var(--encre); }
+  button { cursor:pointer; padding:10px 16px; border:1px solid var(--accent); background:var(--accent); color:#fff; font-weight:600; }
+  button.sec { background:#fff; color:var(--accent); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .plein { width:100%; margin-top:16px; }
+  .aide { color:var(--doux); font-size:.85rem; margin:4px 0; }
+  .etape { display:flex; align-items:center; gap:12px; padding:13px 4px; border-bottom:1px solid var(--trait); margin:0; font-weight:500; font-size:1rem; cursor:pointer; }
+  .etape input { width:24px; height:24px; accent-color:var(--ok); flex:none; }
+  .etape.fait span { color:var(--ok); }
+  .barre { height:10px; background:#dfeee4; border-radius:99px; overflow:hidden; }
+  .barre i { display:block; height:100%; background:var(--ok); }
+  #message { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); background:var(--encre); color:#fff; padding:10px 16px; border-radius:8px; max-width:92%; z-index:2; }
+  #message.erreur { background:var(--erreur); }
+  .totaux { display:flex; gap:12px; flex-wrap:wrap; }
+  .totaux .carte { flex:1; min-width:140px; }
+  .totaux strong { display:block; font-size:2rem; }
+  .stat { margin:12px 0; }
+  .stat div:first-child { display:flex; justify-content:space-between; gap:8px; margin-bottom:4px; font-size:.92rem; }
+  .defile { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; }
+  th, td { padding:8px 5px; border-bottom:1px solid var(--trait); text-align:left; white-space:nowrap; }
+  th { white-space:normal; vertical-align:bottom; }
+  td.c, th.c { text-align:center; }
+  td.opt { white-space:normal; min-width:90px; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+  a { color:var(--accent); }
+  .annexe { border-top:2px dashed var(--trait); cursor:default; }
+  td input[type=checkbox] { width:20px; height:20px; accent-color:var(--ok); cursor:pointer; }
+  td button { padding:4px 10px; font-size:.85rem; }
+  input[type=file] { width:100%; }
+  h2, .totaux strong { color:var(--accent); }
+  td button:not(.sec) { background:var(--erreur); border-color:var(--erreur); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Suivi des &amp;KR</h1>
+  <button id="btnMode" type="button">Admin</button>
+</header>
+
+<main id="main">
+  <!-- 1. Créer ou continuer -->
+  <form id="vueAccueil" class="carte">
+    <h2>Créer ou continuer une &amp;KR</h2>
+    <label for="profil">Je suis</label>
+    <select id="profil" required>
+      <option value="">Choisir…</option>
+      <option value="wash">Wash</option>
+      <option value="anciens">Anciens</option>
+    </select>
+    <label for="num">Num'ss</label>
+    <input type="text" id="num" maxlength="40" required autocomplete="off">
+    <label for="tabagn">Tabagn'ss</label>
+    <select id="tabagn" required>
+      <option value="">Choisir…</option>
+      <option>Li</option><option>Cl</option><option>Bo</option><option>An</option>
+      <option>Ai</option><option>Ch</option><option>Me</option>
+    </select>
+    <label for="prom">Prom'ss</label>
+    <input type="text" id="prom" maxlength="40" required autocomplete="off">
+    <label for="options">Options (si &amp;KR particulière)</label>
+    <textarea id="options" rows="2" maxlength="500"></textarea>
+    <p class="aide">Si la &amp;KR existe déjà (mêmes num'ss, Tabagn'ss et prom'ss), elle est rouverte.</p>
+    <button class="plein" type="submit">Valider</button>
+  </form>
+
+  <!-- 2. Étapes -->
+  <section id="vueEtapes" hidden>
+    <div class="carte">
+      <h2 id="titreKr"></h2>
+      <p class="aide" id="compteur"></p>
+      <div class="barre"><i id="progression"></i></div>
+      <div id="listeEtapes"></div>
+      <label class="etape annexe" id="ligneBabasse">
+        <input type="checkbox" id="caseBabasse" disabled>
+        <span id="texteBabasse"></span>
+      </label>
+      <label for="optionsKr">Options</label>
+      <textarea id="optionsKr" rows="2" maxlength="500"></textarea>
+      <div class="actions" style="margin-top:12px">
+        <button id="btnOptions" type="button">Enregistrer les options</button>
+        <button id="btnRetour" type="button" class="sec">Autre &amp;KR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Babasse (anciens) -->
+  <section id="vueBabasse" hidden>
+    <div class="carte">
+      <h2>Babasse</h2>
+      <p class="aide" id="titreBabasse"></p>
+      <p><a id="lienBabasse" target="_blank" rel="noopener">Ouvrir le site Babasse</a></p>
+      <p class="aide" id="sansLien">Le lien Babasse sera ajouté prochainement.</p>
+    </div>
+    <form id="formSvg" class="carte">
+      <h2>Téléverser le SVG</h2>
+      <p class="aide" id="etatSvg"></p>
+      <input type="file" id="fichierSvg" accept=".svg,image/svg+xml" required>
+      <p class="aide">Fichier .svg, 5 Mo maximum. Un nouvel envoi remplace le précédent.</p>
+      <button class="plein" type="submit">Envoyer</button>
+    </form>
+    <button id="btnRetourBabasse" type="button" class="sec">Autre &amp;KR</button>
+  </section>
+
+  <!-- 3. Connexion admin -->
+  <form id="vueConnexion" class="carte" hidden>
+    <h2>Accès admin</h2>
+    <label for="mdp">Mot de passe</label>
+    <input type="password" id="mdp" required>
+    <button class="plein" type="submit">Se connecter</button>
+  </form>
+
+  <!-- 4. Tableau de bord -->
+  <section id="vueAdmin" hidden>
+    <div class="totaux">
+      <div class="carte"><strong id="total">0</strong>&amp;KR au total</div>
+      <div class="carte"><strong id="terminees">0</strong>&amp;KR terminées</div>
+      <div class="carte"><strong id="babasses">0</strong>Babasses reçues (annexe)</div>
+    </div>
+    <div class="carte">
+      <h2>Avancement par étape</h2>
+      <div id="stats"></div>
+    </div>
+    <div class="carte">
+      <h2>Tableur</h2>
+      <div class="actions">
+        <input type="search" id="filtre" placeholder="Rechercher (num'ss, Tabagn'ss, prom'ss, option)" style="flex:1;min-width:200px">
+        <button id="btnActualiser" type="button" class="sec">Actualiser</button>
+        <a id="lienTableur" target="_blank" rel="noopener">Ouvrir Google Sheets</a>
+      </div>
+      <div class="defile"><table><thead id="entete"></thead><tbody id="corps"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<div id="message" role="status" hidden></div>
+
+<script>
+  // Colle ici l'adresse de ton application web Apps Script (elle se termine par /exec)
+  const URL_API = '';
+
+  const ETAPES = ['Ponçage', 'Mise en peinture', 'Vernissage', 'Attaque chimique', 'Encrage', 'Polissage'];
+  const $ = id => document.getElementById(id);
+  let kr = null;       // &KR ouverte
+  let profil = '';     // 'wash' ou 'anciens'
+  let lienBabasse = '';
+  let mdpAdmin = '';   // gardé en mémoire seulement, oublié à la fermeture de la page
+  let donnees = null;
+  let minuteur;
+
+  async function appeler(action, ...args) {
+    if (!URL_API) throw new Error("Le site n'est pas encore relié au tableur (URL_API vide).");
+    let reponse;
+    try {
+      // "text/plain" évite une requête préalable que Google Apps Script ne gère pas
+      const r = await fetch(URL_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, args })
+      });
+      reponse = await r.json();
+    } catch (e) {
+      throw new Error('Impossible de joindre le tableur. Vérifie la connexion et le déploiement.');
+    }
+    if (!reponse.ok) throw new Error(reponse.erreur);
+    return reponse.resultat;
+  }
+  function dire(texte, erreur) {
+    const m = $('message');
+    m.textContent = texte;
+    m.className = erreur ? 'erreur' : '';
+    m.hidden = false;
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => m.hidden = true, 3500);
+  }
+  const direErreur = e => dire(String(e.message || e).replace(/^Error: /, ''), true);
+
+  function montrer(vue) {
+    for (const v of ['vueAccueil', 'vueEtapes', 'vueBabasse', 'vueConnexion', 'vueAdmin']) $(v).hidden = v !== vue;
+    $('main').className = vue === 'vueAdmin' ? 'large' : '';
+    $('btnMode').textContent = (vue === 'vueConnexion' || vue === 'vueAdmin') ? 'Retour' : 'Admin';
+  }
+  function el(type, texte, classe) {
+    const e = document.createElement(type);
+    if (texte !== undefined) e.textContent = texte;
+    if (classe) e.className = classe;
+    return e;
+  }
+
+  /* ----- Créer / continuer ----- */
+  $('vueAccueil').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const bouton = ev.submitter || ev.target.querySelector('button');
+    bouton.disabled = true;
+    try {
+      const r = await appeler('ouvrirKr', {
+        num: $('num').value, tabagn: $('tabagn').value, prom: $('prom').value, options: $('options').value
+      });
+      kr = r.kr;
+      profil = $('profil').value;
+      lienBabasse = r.lienBabasse;
+      $('optionsKr').value = kr.options;
+      $('fichierSvg').value = '';
+      ouvrirVueKr();
+      dire(r.nouvelle ? '&KR créée dans le tableur' : '&KR existante rouverte');
+    } catch (e) { direErreur(e); }
+    bouton.disabled = false;
+  });
+
+  function ouvrirVueKr() {
+    if (profil === 'anciens') { afficherBabasse(); montrer('vueBabasse'); }
+    else { afficherKr(); montrer('vueEtapes'); }
+  }
+
+  function afficherBabasse() {
+    $('titreBabasse').textContent = `&KR ${kr.num} · ${kr.tabagn} · ${kr.prom}`;
+    const lienValide = /^https?:\/\//i.test(lienBabasse);
+    $('lienBabasse').hidden = !lienValide;
+    $('sansLien').hidden = lienValide;
+    if (lienValide) $('lienBabasse').href = lienBabasse;
+    $('etatSvg').textContent = kr.babasse ? '✅ Un SVG a déjà été téléversé.' : "Aucun SVG pour l'instant.";
+  }
+
+  $('formSvg').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const fichier = $('fichierSvg').files[0];
+    if (!/\.svg$/i.test(fichier.name)) return dire('Choisis un fichier .svg', true);
+    if (fichier.size > 5 * 1024 * 1024) return dire('Fichier trop lourd (5 Mo maximum).', true);
+    const bouton = ev.target.querySelector('button');
+    bouton.disabled = true;
+    try {
+      kr = await appeler('televerserSvg', kr.id, await fichier.text());
+      $('fichierSvg').value = '';
+      afficherBabasse();
+      dire('SVG enregistré dans le tableur');
+    } catch (e) { direErreur(e); }
+    bouton.disabled = false;
+  });
+
+  function afficherKr() {
+    $('caseBabasse').checked = kr.babasse;
+    $('ligneBabasse').classList.toggle('fait', kr.babasse);
+    $('texteBabasse').textContent = `Babasse (annexe) : SVG ${kr.babasse ? 'téléversé' : 'pas encore téléversé'}`;
+    $('titreKr').textContent = `&KR ${kr.num} · ${kr.tabagn} · ${kr.prom}`;
+    const n = kr.etapes.filter(Boolean).length;
+    $('compteur').textContent = n === ETAPES.length ? '&KR terminée' : `${n} étape(s) sur ${ETAPES.length}`;
+    $('progression').style.width = (100 * n / ETAPES.length) + '%';
+    $('listeEtapes').replaceChildren(...ETAPES.map((nom, i) => {
+      const ligne = el('label', undefined, 'etape' + (kr.etapes[i] ? ' fait' : ''));
+      const boite = el('input');
+      boite.type = 'checkbox';
+      boite.checked = kr.etapes[i];
+      boite.addEventListener('change', () => cocher(boite, i));
+      ligne.append(boite, el('span', `${i + 1}. ${nom}`));
+      return ligne;
+    }));
+  }
+
+  async function cocher(boite, i) {
+    const boites = $('listeEtapes').querySelectorAll('input');
+    boites.forEach(b => b.disabled = true);
+    try {
+      kr = await appeler('majEtape', kr.id, i, boite.checked);
+      dire('Enregistré');
+    } catch (e) { direErreur(e); }
+    afficherKr(); // en cas d'échec, la case revient à son état réel
+  }
+
+  $('btnOptions').addEventListener('click', async () => {
+    $('btnOptions').disabled = true;
+    try {
+      kr = await appeler('majOptions', kr.id, $('optionsKr').value);
+      dire('Options enregistrées');
+    } catch (e) { direErreur(e); }
+    $('btnOptions').disabled = false;
+  });
+  const autreKr = () => { kr = null; $('vueAccueil').reset(); montrer('vueAccueil'); };
+  $('btnRetour').addEventListener('click', autreKr);
+  $('btnRetourBabasse').addEventListener('click', autreKr);
+
+  /* ----- Admin ----- */
+  $('btnMode').addEventListener('click', () => {
+    if ($('btnMode').textContent === 'Admin') { montrer('vueConnexion'); $('mdp').focus(); return; }
+    mdpAdmin = ''; donnees = null; $('mdp').value = '';
+    $('corps').replaceChildren();
+    if (kr) ouvrirVueKr(); // l'état sera rafraîchi à la prochaine action
+    else montrer('vueAccueil');
+  });
+
+  $('vueConnexion').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    mdpAdmin = $('mdp').value;
+    const bouton = ev.target.querySelector('button');
+    bouton.disabled = true;
+    if (await charger()) { $('mdp').value = ''; montrer('vueAdmin'); }
+    bouton.disabled = false;
+  });
+  $('btnActualiser').addEventListener('click', async () => { if (await charger()) dire('Tableau à jour'); });
+  $('filtre').addEventListener('input', afficherTableau);
+
+  async function charger() {
+    try {
+      donnees = await appeler('donneesAdmin', mdpAdmin);
+    } catch (e) { direErreur(e); return false; }
+    const total = donnees.total;
+    $('total').textContent = total;
+    $('terminees').textContent = donnees.terminees;
+    $('babasses').textContent = `${donnees.babasses} / ${total}`;
+    $('lienTableur').href = donnees.urlTableur;
+    $('stats').replaceChildren(...donnees.etapes.map((nom, i) => {
+      const n = donnees.faites[i];
+      const pct = total ? Math.round(100 * n / total) : 0;
+      const bloc = el('div', undefined, 'stat');
+      const titre = el('div');
+      titre.append(el('span', `${i + 1}. ${nom}`), el('strong', `${n} / ${total} (${pct} %)`));
+      const barre = el('div', undefined, 'barre');
+      const remplie = el('i');
+      remplie.style.width = pct + '%';
+      barre.append(remplie);
+      bloc.append(titre, barre);
+      return bloc;
+    }));
+    afficherTableau();
+    return true;
+  }
+
+  async function actionAdmin(commande, nom, id, ...args) {
+    commande.disabled = true;
+    try {
+      await appeler(nom, mdpAdmin, id, ...args);
+      if (kr && kr.id === id && nom === 'supprimerKr') { kr = null; $('vueAccueil').reset(); }
+      dire(nom === 'supprimerKr' ? '&KR supprimée' : 'Avancement modifié');
+    } catch (e) { direErreur(e); }
+    await charger(); // recharge les compteurs et l'état réel
+  }
+
+  async function telecharger(bouton, id) {
+    bouton.disabled = true;
+    try {
+      const f = await appeler('telechargerSvg', mdpAdmin, id);
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob([f.contenu], { type: 'image/svg+xml' }));
+      a.download = f.nom;
+      document.body.append(a);
+      a.click();
+      a.remove();
+    } catch (e) { direErreur(e); }
+    bouton.disabled = false;
+  }
+
+  function afficherTableau() {
+    if (!donnees) return;
+    const entete = el('tr');
+    ["Num'ss", "Tabagn'ss", "Prom'ss", 'Options', ...donnees.etapes, 'Babasse', 'Modifiée le', 'Actions']
+      .forEach((t, i) => entete.append(el('th', t, i >= 4 && i < 11 ? 'c' : '')));
+    $('entete').replaceChildren(entete);
+    const q = $('filtre').value.trim().toLowerCase();
+    const lignes = donnees.krs
+      .filter(k => !q || [k.num, k.tabagn, k.prom, k.options].join(' ').toLowerCase().includes(q))
+      .map(k => {
+        const tr = el('tr');
+        tr.append(el('td', k.num), el('td', k.tabagn), el('td', k.prom), el('td', k.options, 'opt'),
+          ...k.etapes.map((fait, i) => {
+            const td = el('td', undefined, 'c');
+            const boite = el('input');
+            boite.type = 'checkbox';
+            boite.checked = fait;
+            boite.setAttribute('aria-label', `${donnees.etapes[i]} de ${k.num}`);
+            boite.addEventListener('change', () =>
+              actionAdmin(boite, 'majEtapeAdmin', k.id, i, boite.checked));
+            td.append(boite);
+            return td;
+          }));
+        const babasse = el('td', k.babasse ? undefined : '—', 'c');
+        if (k.babasse) {
+          const b = el('button', 'Télécharger', 'sec');
+          b.type = 'button';
+          b.addEventListener('click', () => telecharger(b, k.id));
+          babasse.append(b);
+        }
+        const suppr = el('button', 'Supprimer');
+        suppr.type = 'button';
+        suppr.addEventListener('click', () => {
+          if (confirm(`Supprimer définitivement la &KR ${k.num} · ${k.tabagn} · ${k.prom} ?`)) {
+            actionAdmin(suppr, 'supprimerKr', k.id);
+          }
+        });
+        const actions = el('td');
+        actions.append(suppr);
+        tr.append(babasse, el('td', k.modif), actions);
+        return tr;
+      });
+    if (!lignes.length) {
+      const tr = el('tr'), td = el('td', 'Aucune &KR à afficher.');
+      td.colSpan = 13;
+      tr.append(td);
+      lignes.push(tr);
+    }
+    $('corps').replaceChildren(...lignes);
+  }
+</script>
+</body>
+</html>
