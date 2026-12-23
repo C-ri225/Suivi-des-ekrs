@@ -260,40 +260,25 @@
     const bouton = ev.submitter || ev.target.querySelector('button');
     bouton.disabled = true;
 
-    // Retire le message de vérification en direct au clic sur Valider
     requeteVerifId++;
     clearTimeout(minuteurVerif);
     statutExistence.textContent = '';
     statutExistence.className = 'aide';
 
     try {
-      const saisie = {
+      const r = await appeler('ouvrirKr', {
         num: $('num').value,
         tabagn: $('tabagn').value,
         prom: $('prom').value,
         options: $('options').value,
         profil: $('profil').value
-      };
-
-      const verif = await appeler('verifierKr', saisie);
-      const existe = Boolean(verif && verif.existe);
-      const texteMessage = existe
-        ? 'Cette &kr existe déjà. Voulez-vous continuer pour l’ouvrir ?'
-        : "Cette &kr n'existe pas encore. Voulez-vous continuer pour la créer ?";
-
-      if (!confirm(texteMessage)) {
-        bouton.disabled = false;
-        return;
-      }
-
-      const r = await appeler('ouvrirKr', saisie);
+      });
       kr = r.kr;
       profil = $('profil').value;
       lienBabasse = r.lienBabasse;
       $('fichierSvg').value = '';
       $('mail').value = '';
       ouvrirVueKr();
-      dire(r.nouvelle ? '&kr créée dans le tableur' : '&kr existante rouverte');
     } catch (e) { direErreur(e); lireEtat(); }
     bouton.disabled = false;
   });
