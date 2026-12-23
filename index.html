@@ -53,6 +53,8 @@
   input[type=file] { width:100%; }
   h2, .totaux strong { color:var(--accent); }
   td button:not(.sec) { background:var(--erreur); border-color:var(--erreur); }
+  .etat { margin:0 0 14px; padding:12px 14px; border-radius:8px; border:2px solid #b45309; background:#fff7ed; color:#8a3f06; font-weight:700; }
+  .etat.recu { border-color:var(--ok); background:#e6f6ec; color:var(--accent); }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -118,7 +120,7 @@
     </div>
     <form id="formSvg" class="carte">
       <h2>Téléverser le SVG</h2>
-      <p class="aide" id="etatSvg"></p>
+      <p id="etatSvg" class="etat" role="status"></p>
       <input type="file" id="fichierSvg" accept=".svg,image/svg+xml" required>
       <p class="aide">Fichier .svg, 5 Mo maximum. Un nouvel envoi remplace le précédent.</p>
       <button class="plein" type="submit">Envoyer</button>
@@ -241,7 +243,8 @@
     $('lienBabasse').hidden = !lienValide;
     $('sansLien').hidden = lienValide;
     if (lienValide) $('lienBabasse').href = lienBabasse;
-    $('etatSvg').textContent = kr.babasse ? '✅ Un SVG a déjà été téléversé.' : "Aucun SVG pour l'instant.";
+    $('etatSvg').textContent = kr.babasse ? '✅ SVG déjà téléversé' : "⚠️ Aucun SVG téléversé pour l'instant";
+    $('etatSvg').classList.toggle('recu', kr.babasse);
   }
 
   $('formSvg').addEventListener('submit', async ev => {
