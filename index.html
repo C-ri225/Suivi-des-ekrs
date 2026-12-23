@@ -259,6 +259,13 @@
     ev.preventDefault();
     const bouton = ev.submitter || ev.target.querySelector('button');
     bouton.disabled = true;
+
+    // Retire le message de vérification en direct au clic sur Valider
+    requeteVerifId++;
+    clearTimeout(minuteurVerif);
+    statutExistence.textContent = '';
+    statutExistence.className = 'aide';
+
     try {
       const saisie = {
         num: $('num').value,
