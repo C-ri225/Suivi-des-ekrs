@@ -317,12 +317,12 @@
     if (!num || !tabagn || !prom) {
       requeteVerifId++;
       statutExistence.textContent = '';
-      statutExistence.className = 'aide';
+      statutExistence.className = '';
       return;
     }
 
-    statutExistence.textContent = 'Vérification dans le tableur…';
-    statutExistence.className = 'aide';
+    statutExistence.textContent = 'En attente de vérification';
+    statutExistence.className = 'attente';
 
     const idAppel = ++requeteVerifId;
     minuteurVerif = setTimeout(async () => {
@@ -338,8 +338,8 @@
         }
       } catch (e) {
         if (idAppel !== requeteVerifId) return;
-        statutExistence.textContent = 'En attente de vérification';
-        statutExistence.className = 'attente';
+        statutExistence.textContent = '';
+        statutExistence.className = '';
       }
     }, 350);
   }
