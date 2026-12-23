@@ -64,6 +64,8 @@
   dialog::backdrop { background:#000a; }
   dialog img { display:block; width:100%; height:65vh; object-fit:contain; background:#fff; border:1px solid var(--trait); margin:0 0 12px; }
   [hidden] { display:none !important; }
+  #statutExistence.existe { color:var(--ok); font-weight:600; }
+  #statutExistence.nouvelle { color:var(--doux); }
 </style>
 </head>
 <body>
@@ -103,6 +105,7 @@
     <label for="options">Options (facultatif, si &amp;kr particulière)</label>
     <textarea id="options" placeholder="ex : gravure particulière (laisser vide sinon)" rows="2" maxlength="500"></textarea>
     <p class="aide">Si la &amp;kr existe déjà (mêmes num'ss, Tabagn'ss, prom'ss et options), elle est rouverte. Plusieurs &amp;kr pour une même personne ? Distinguez-les avec les options, et ressaisissez-les à l'identique.</p>
+    <p id="statutExistence" class="aide" role="status" aria-live="polite"></p>
     <button class="plein" type="submit">Valider</button>
   </form>
 
@@ -265,6 +268,52 @@
       dire(r.nouvelle ? '&kr créée dans le tableur' : '&kr existante rouverte');
     } catch (e) { direErreur(e); lireEtat(); }
     bouton.disabled = false;
+    /* ----- Vérification en direct de l'existence ----- */
+const statutExistence = $('statutExistence');
+let minuteurVerif;
+let requeteVerifId = 0;
+
+function verifierExistenceKr() {
+  clearTimeout(minuteurVerif);
+  const num = $('num').value.trim();
+  const tabagn = $('tabagn').value.trim();
+  const prom = $('prom').value.trim();
+  const options = $('options').value.trim();
+
+  if (!num || !tabagn || !prom) {
+    requeteVerifId++;
+    statutExistence.textContent = '';
+    statutExistence.className = 'aide';
+    return;
+  }
+
+  statutExistence.textContent = 'Vérification dans le tableur…';
+  statutExistence.className = 'aide';
+
+  const idAppel = ++requeteVerifId;
+  minuteurVerif = setTimeout(async () => {
+    try {
+      const res = await appeler('verifierKr', { num, tabagn, prom, options });
+      if (idAppel !== requeteVerifId) return;
+      if (res && res.existe) {
+        statutExistence.textContent = '✅ Cette &kr existe déjà : valider la rouvrira.';
+        statutExistence.className = 'aide existe';
+      } else {
+        statutExistence.textContent = 'ℹ️ Nouvelle &kr : valider la créera dans le tableur.';
+        statutExistence.className = 'aide nouvelle';
+      }
+    } catch (e) {
+      if (idAppel !== requeteVerifId) return;
+      statutExistence.textContent = '';
+      statutExistence.className = 'aide';
+    }
+  }, 350);
+}
+
+for (const id of ['num', 'tabagn', 'prom', 'options']) {
+  $(id).addEventListener('input', verifierExistenceKr);
+  $(id).addEventListener('change', verifierExistenceKr);
+}
   });
 
   /* Onglet Anciens activé ou non (réglé par l'admin) */
@@ -366,7 +415,16 @@
     afficherKr(); // en cas d'échec, la case revient à son état réel
   }
 
-  const autreKr = () => { kr = null; $('vueAccueil').reset(); montrer('vueAccueil'); lireEtat(); };
+  const autreKr = () => {
+  kr = null;
+  requeteVerifId++;
+  clearTimeout(minuteurVerif);
+  statutExistence.textContent = '';
+  statutExistence.className = 'aide';
+  $('vueAccueil').reset();
+  montrer('vueAccueil');
+  lireEtat();
+};
   $('btnRetour').addEventListener('click', autreKr);
   $('btnRetourBabasse').addEventListener('click', autreKr);
 
