@@ -21,7 +21,7 @@
   h2 { margin:0 0 12px; font-size:1.05rem; }
   label { display:block; font-weight:600; font-size:.9rem; margin:12px 0 4px; }
   input, select, textarea, button { font:inherit; border-radius:8px; }
-  input[type=text], input[type=password], input[type=search], select, textarea { width:100%; padding:10px; border:1px solid var(--trait); background:#fff; color:var(--encre); }
+  input[type=text], input[type=password], input[type=search], input[type=email], select, textarea { width:100%; padding:10px; border:1px solid var(--trait); background:#fff; color:var(--encre); }
   button { cursor:pointer; padding:10px 16px; border:1px solid var(--accent); background:var(--accent); color:#fff; font-weight:600; }
   button.sec { background:#fff; color:var(--accent); }
   button:disabled { opacity:.5; cursor:wait; }
@@ -60,6 +60,9 @@
   .intro ul { margin:0 0 8px; padding-left:20px; }
   footer { text-align:center; color:var(--doux); font-size:.82rem; padding:8px 14px 24px; }
   footer p { margin:4px 0; }
+  dialog { width:min(900px,94vw); max-height:92vh; padding:16px; border:1px solid var(--trait); border-radius:12px; color:var(--encre); }
+  dialog::backdrop { background:#0b2417b3; }
+  #imageApercu { display:block; width:100%; height:65vh; object-fit:contain; background:#fff; border:1px solid var(--trait); border-radius:8px; margin-bottom:12px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -79,13 +82,13 @@
         <li><strong>Ancien :</strong> téléversez le fichier SVG de votre &amp;KR.</li>
         <li><strong>Wash :</strong> renseignez l'avancement de votre &amp;KR.</li>
       </ul>
-      <p>Si vous avez fait une erreur dans le num'ss, la Tabagn'ss, la prom'ss ou les options, prévenez un membre de la Strass C-ri.</p>
+      <p>Si vous avez fait une erreur dans le num'ss, la Tabagn'ss, la prom'ss ou les options (le cas échéant), prévenez un membre de la Strass C-ri.</p>
     </div>
     <label for="profil">Je suis</label>
     <select id="profil" required>
       <option value="">Choisir…</option>
       <option value="wash">Wash</option>
-      <option value="anciens">Anciens</option>
+      <option value="anciens">Ancien</option>
     </select>
     <label for="num">Num'ss</label>
     <input type="text" id="num" maxlength="40" required autocomplete="off">
@@ -99,7 +102,7 @@
     <input type="text" id="prom" maxlength="40" required autocomplete="off">
     <label for="options">Options (si &amp;KR particulière)</label>
     <textarea id="options" rows="2" maxlength="500"></textarea>
-    <p class="aide">Si la &amp;KR existe déjà (mêmes num'ss, Tabagn'ss et prom'ss), elle est rouverte.</p>
+    <p class="aide">Si l' &amp;KR existe déjà (mêmes num'ss, Tabagn'ss, prom'ss et options), elle est rouverte. Plusieurs &amp;KR pour une même personne ? Distinguez-les avec les options, et ressaisissez-les à l'identique.</p>
     <button class="plein" type="submit">Valider</button>
   </form>
 
@@ -114,26 +117,26 @@
         <input type="checkbox" id="caseBabasse" disabled>
         <span id="texteBabasse"></span>
       </label>
-      <label for="optionsKr">Options</label>
-      <textarea id="optionsKr" rows="2" maxlength="500"></textarea>
       <div class="actions" style="margin-top:12px">
-        <button id="btnOptions" type="button">Enregistrer les options</button>
         <button id="btnRetour" type="button" class="sec">Autre &amp;KR</button>
       </div>
     </div>
   </section>
 
-  <!-- Babasse (anciens) -->
+  <!-- Babasse (ancien) -->
   <section id="vueBabasse" hidden>
     <div class="carte">
       <h2>Babasse</h2>
       <p class="aide" id="titreBabasse"></p>
       <p><a id="lienBabasse" target="_blank" rel="noopener">Ouvrir le site Babasse</a></p>
-      <p class="aide" id="sansLien">Le lien Babasse sera ajouté prochainement.</p>
+      <p class="aide" id="https://reikotak.github.io/Babasse/"</p>
     </div>
     <form id="formSvg" class="carte">
       <h2>Téléverser le SVG</h2>
       <p id="etatSvg" class="etat" role="status"></p>
+      <label for="mail">Adresse mail</label>
+      <input type="email" id="mail" maxlength="254" required autocomplete="email">
+      <label for="fichierSvg">Fichier SVG</label>
       <input type="file" id="fichierSvg" accept=".svg,image/svg+xml" required>
       <p class="aide">Fichier .svg, 5 Mo maximum. Un nouvel envoi remplace le précédent.</p>
       <button class="plein" type="submit">Envoyer</button>
@@ -163,7 +166,7 @@
     <div class="carte">
       <h2>Tableur</h2>
       <div class="actions">
-        <input type="search" id="filtre" placeholder="Rechercher (num'ss, Tabagn'ss, prom'ss, option)" style="flex:1;min-width:200px">
+        <input type="search" id="filtre" placeholder="Rechercher (num'ss, Tabagn'ss, prom'ss, option, mail)" style="flex:1;min-width:200px">
         <button id="btnActualiser" type="button" class="sec">Actualiser</button>
         <a id="lienTableur" target="_blank" rel="noopener">Ouvrir Google Sheets</a>
       </div>
@@ -171,9 +174,15 @@
     </div>
   </section>
 </main>
+<dialog id="apercu" aria-labelledby="titreApercu">
+  <h2 id="titreApercu"></h2>
+  <p class="aide" id="erreurApercu" hidden>Aperçu impossible pour ce fichier. Télécharge-le pour le vérifier.</p>
+  <img id="imageApercu" alt="Aperçu du SVG téléversé">
+  <button id="btnFermerApercu" type="button" class="sec">Fermer</button>
+</dialog>
 <footer>
   <p>Usiné par (ᵗR)⁰Mïd-A(u)⁰’ss 133Li225, ZiC-ri 225</p>
-  <p>En cas de problème, contactez un membre de la <span style="white-space:nowrap">Strass C-ri</span>.</p>
+  <p>En cas de problème, contactez un membre de la <span style="white-space:nowrap">Strass C-ri</span></p>
 </footer>
 <div id="message" role="status" hidden></div>
 
@@ -241,13 +250,14 @@
       kr = r.kr;
       profil = $('profil').value;
       lienBabasse = r.lienBabasse;
-      $('optionsKr').value = kr.options;
-      $('fichierSvg').value = '';
+      $('formSvg').reset();
       ouvrirVueKr();
       dire(r.nouvelle ? '&KR créée dans le tableur' : '&KR existante rouverte');
     } catch (e) { direErreur(e); }
     bouton.disabled = false;
   });
+
+  const nomKr = k => `&KR ${k.num} · ${k.tabagn} · ${k.prom}` + (k.options ? ` · ${k.options}` : '');
 
   function ouvrirVueKr() {
     if (profil === 'anciens') { afficherBabasse(); montrer('vueBabasse'); }
@@ -255,7 +265,7 @@
   }
 
   function afficherBabasse() {
-    $('titreBabasse').textContent = `&KR ${kr.num} · ${kr.tabagn} · ${kr.prom}`;
+    $('titreBabasse').textContent = nomKr(kr);
     const lienValide = /^https?:\/\//i.test(lienBabasse);
     $('lienBabasse').hidden = !lienValide;
     $('sansLien').hidden = lienValide;
@@ -264,15 +274,20 @@
     $('etatSvg').classList.toggle('recu', kr.babasse);
   }
 
+  function svgValide(fichier) {
+    if (!/\.svg$/i.test(fichier.name)) { dire('Choisis un fichier .svg', true); return false; }
+    if (fichier.size > 5 * 1024 * 1024) { dire('Fichier trop lourd (5 Mo maximum).', true); return false; }
+    return true;
+  }
+
   $('formSvg').addEventListener('submit', async ev => {
     ev.preventDefault();
     const fichier = $('fichierSvg').files[0];
-    if (!/\.svg$/i.test(fichier.name)) return dire('Choisis un fichier .svg', true);
-    if (fichier.size > 5 * 1024 * 1024) return dire('Fichier trop lourd (5 Mo maximum).', true);
+    if (!svgValide(fichier)) return;
     const bouton = ev.target.querySelector('button');
     bouton.disabled = true;
     try {
-      kr = await appeler('televerserSvg', kr.id, await fichier.text());
+      kr = await appeler('televerserSvg', kr.id, await fichier.text(), $('mail').value.trim());
       $('fichierSvg').value = '';
       afficherBabasse();
       dire('SVG enregistré dans le tableur');
@@ -284,7 +299,7 @@
     $('caseBabasse').checked = kr.babasse;
     $('ligneBabasse').classList.toggle('fait', kr.babasse);
     $('texteBabasse').textContent = `Babasse (annexe) : SVG ${kr.babasse ? 'téléversé' : 'pas encore téléversé'}`;
-    $('titreKr').textContent = `&KR ${kr.num} · ${kr.tabagn} · ${kr.prom}`;
+    $('titreKr').textContent = nomKr(kr);
     const n = kr.etapes.filter(Boolean).length;
     $('compteur').textContent = n === ETAPES.length ? '&KR terminée' : `${n} étape(s) sur ${ETAPES.length}`;
     $('progression').style.width = (100 * n / ETAPES.length) + '%';
@@ -309,14 +324,6 @@
     afficherKr(); // en cas d'échec, la case revient à son état réel
   }
 
-  $('btnOptions').addEventListener('click', async () => {
-    $('btnOptions').disabled = true;
-    try {
-      kr = await appeler('majOptions', kr.id, $('optionsKr').value);
-      dire('Options enregistrées');
-    } catch (e) { direErreur(e); }
-    $('btnOptions').disabled = false;
-  });
   const autreKr = () => { kr = null; $('vueAccueil').reset(); montrer('vueAccueil'); };
   $('btnRetour').addEventListener('click', autreKr);
   $('btnRetourBabasse').addEventListener('click', autreKr);
@@ -372,9 +379,15 @@
     try {
       await appeler(nom, mdpAdmin, id, ...args);
       if (kr && kr.id === id && nom === 'supprimerKr') { kr = null; $('vueAccueil').reset(); }
-      dire(nom === 'supprimerKr' ? '&KR supprimée' : 'Avancement modifié');
+      dire(nom === 'supprimerKr' ? '&KR supprimée' : nom === 'televerserSvgAdmin' ? 'SVG enregistré' : 'Avancement modifié');
     } catch (e) { direErreur(e); }
     await charger(); // recharge les compteurs et l'état réel
+  }
+
+  async function envoyerSvgAdmin(bouton, choix, id) {
+    const fichier = choix.files[0];
+    if (!fichier || !svgValide(fichier)) { choix.value = ''; return; }
+    await actionAdmin(bouton, 'televerserSvgAdmin', id, await fichier.text());
   }
 
   async function telecharger(bouton, id) {
@@ -391,15 +404,36 @@
     bouton.disabled = false;
   }
 
+  async function apercevoir(bouton, k) {
+    bouton.disabled = true;
+    try {
+      const f = await appeler('telechargerSvg', mdpAdmin, k.id);
+      // affiché comme une image : aucun script contenu dans le SVG ne peut s'exécuter
+      $('titreApercu').textContent = nomKr(k);
+      $('erreurApercu').hidden = true;
+      $('imageApercu').hidden = false;
+      $('imageApercu').src = URL.createObjectURL(new Blob([f.contenu], { type: 'image/svg+xml' }));
+      $('apercu').showModal();
+    } catch (e) { direErreur(e); }
+    bouton.disabled = false;
+  }
+  $('imageApercu').addEventListener('error', () => {
+    $('imageApercu').hidden = true;
+    $('erreurApercu').hidden = false;
+  });
+  $('btnFermerApercu').addEventListener('click', () => $('apercu').close());
+  $('apercu').addEventListener('click', ev => { if (ev.target === $('apercu')) $('apercu').close(); });
+  $('apercu').addEventListener('close', () => URL.revokeObjectURL($('imageApercu').src));
+
   function afficherTableau() {
     if (!donnees) return;
     const entete = el('tr');
-    ["Num'ss", "Tabagn'ss", "Prom'ss", 'Options', ...donnees.etapes, 'Babasse', 'Modifiée le', 'Actions']
+    ["Num'ss", "Tabagn'ss", "Prom'ss", 'Options', ...donnees.etapes, 'Babasse', 'Adresse mail', 'Modifiée le', 'Actions']
       .forEach((t, i) => entete.append(el('th', t, i >= 4 && i < 11 ? 'c' : '')));
     $('entete').replaceChildren(entete);
     const q = $('filtre').value.trim().toLowerCase();
     const lignes = donnees.krs
-      .filter(k => !q || [k.num, k.tabagn, k.prom, k.options].join(' ').toLowerCase().includes(q))
+      .filter(k => !q || [k.num, k.tabagn, k.prom, k.options, k.mail].join(' ').toLowerCase().includes(q))
       .map(k => {
         const tr = el('tr');
         tr.append(el('td', k.num), el('td', k.tabagn), el('td', k.prom), el('td', k.options, 'opt'),
@@ -414,28 +448,40 @@
             td.append(boite);
             return td;
           }));
-        const babasse = el('td', k.babasse ? undefined : '—', 'c');
+        const babasse = el('td', undefined, 'c');
         if (k.babasse) {
           const b = el('button', 'Télécharger', 'sec');
           b.type = 'button';
           b.addEventListener('click', () => telecharger(b, k.id));
-          babasse.append(b);
+          const voir = el('button', 'Aperçu', 'sec');
+          voir.type = 'button';
+          voir.addEventListener('click', () => apercevoir(voir, k));
+          babasse.append(voir, ' ', b, ' ');
         }
+        const choix = el('input');
+        choix.type = 'file';
+        choix.accept = '.svg,image/svg+xml';
+        choix.hidden = true;
+        const envoi = el('button', k.babasse ? 'Remplacer' : 'Téléverser', 'sec');
+        envoi.type = 'button';
+        envoi.addEventListener('click', () => choix.click());
+        choix.addEventListener('change', () => envoyerSvgAdmin(envoi, choix, k.id));
+        babasse.append(envoi, choix);
         const suppr = el('button', 'Supprimer');
         suppr.type = 'button';
         suppr.addEventListener('click', () => {
-          if (confirm(`Supprimer définitivement la &KR ${k.num} · ${k.tabagn} · ${k.prom} ?`)) {
+          if (confirm(`Supprimer définitivement la ${nomKr(k)} ?`)) {
             actionAdmin(suppr, 'supprimerKr', k.id);
           }
         });
         const actions = el('td');
         actions.append(suppr);
-        tr.append(babasse, el('td', k.modif), actions);
+        tr.append(babasse, el('td', k.mail || ''), el('td', k.modif), actions);
         return tr;
       });
     if (!lignes.length) {
       const tr = el('tr'), td = el('td', 'Aucune &KR à afficher.');
-      td.colSpan = 13;
+      td.colSpan = 14;
       tr.append(td);
       lignes.push(tr);
     }
