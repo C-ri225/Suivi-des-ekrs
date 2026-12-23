@@ -64,8 +64,25 @@
   dialog::backdrop { background:#000a; }
   dialog img { display:block; width:100%; height:65vh; object-fit:contain; background:#fff; border:1px solid var(--trait); margin:0 0 12px; }
   [hidden] { display:none !important; }
-  #statutExistence.existe { color:var(--ok); font-weight:600; }
-  #statutExistence.nouvelle { color:var(--doux); }
+  #statutExistence {
+  display:none;
+  padding:10px 12px;
+  border-radius:8px;
+  font-weight:700;
+  margin-top:8px;
+}
+#statutExistence.existe {
+  display:block;
+  background:#e8f6ee;
+  color:#156b38;
+  border:1px solid #8ad0a8;
+}
+#statutExistence.nouvelle {
+  display:block;
+  background:#fdecea;
+  color:#a61d19;
+  border:1px solid #f2a6a0;
+}
 </style>
 </head>
 <body>
@@ -308,15 +325,15 @@
         if (idAppel !== requeteVerifId) return;
         if (res && res.existe) {
           statutExistence.textContent = '✅ Cette &kr existe déjà : valider la rouvrira.';
-          statutExistence.className = 'aide existe';
+          statutExistence.className = 'existe';
         } else {
-          statutExistence.textContent = 'ℹ️ Nouvelle &kr : valider la créera dans le tableur.';
-          statutExistence.className = 'aide nouvelle';
+          statutExistence.textContent = '❌ Cette &kr n’existe pas encore : valider la créera dans le tableur.';
+          statutExistence.className = 'nouvelle';
         }
       } catch (e) {
         if (idAppel !== requeteVerifId) return;
         statutExistence.textContent = '';
-        statutExistence.className = 'aide';
+        statutExistence.className = '';
       }
     }, 350);
   }
