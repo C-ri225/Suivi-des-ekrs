@@ -79,7 +79,7 @@
     <div class="intro">
       <p>Pour suivre votre &amp;KR, indiquez d'abord si vous êtes <strong>ancien</strong> ou <strong>wash</strong>.</p>
       <ul>
-        <li><strong>Ancien :</strong> téléversez le fichier SVG de votre &amp;KR.</li>
+        <li><strong>Anciens :</strong> téléversez le fichier SVG de votre &amp;KR.</li>
         <li><strong>Wash :</strong> renseignez l'avancement de votre &amp;KR.</li>
       </ul>
       <p>Si vous avez fait une erreur dans le num'ss, la Tabagn'ss, la prom'ss ou les options (le cas échéant), prévenez un membre de la Strass C-ri.</p>
@@ -91,7 +91,7 @@
       <option value="anciens">Ancien</option>
     </select>
     <label for="num">Num'ss</label>
-    <input type="text" id="num" maxlength="40" required autocomplete="off">
+    <input type="text" id="num" placeholder="ex : 133" maxlength="40" required autocomplete="off">
     <label for="tabagn">Tabagn'ss</label>
     <select id="tabagn" required>
       <option value="">Choisir…</option>
@@ -99,9 +99,9 @@
       <option>Ai</option><option>Ch</option><option>Me</option>
     </select>
     <label for="prom">Prom'ss</label>
-    <input type="text" id="prom" maxlength="40" required autocomplete="off">
+    <input type="text" id="prom" placeholder="ex : 225" maxlength="40" required autocomplete="off">
     <label for="options">Options (si &amp;KR particulière)</label>
-    <textarea id="options" rows="2" maxlength="500"></textarea>
+    <textarea id="options" placeholder="Facultatif, ex : 2e &amp;KR" rows="2" maxlength="500"></textarea>
     <p class="aide">Si l' &amp;KR existe déjà (mêmes num'ss, Tabagn'ss, prom'ss et options), elle est rouverte. Plusieurs &amp;KR pour une même personne ? Distinguez-les avec les options, et ressaisissez-les à l'identique.</p>
     <button class="plein" type="submit">Valider</button>
   </form>
@@ -123,19 +123,19 @@
     </div>
   </section>
 
-  <!-- Babasse (ancien) -->
+  <!-- Babasse (anciens) -->
   <section id="vueBabasse" hidden>
     <div class="carte">
       <h2>Babasse</h2>
       <p class="aide" id="titreBabasse"></p>
       <p><a id="lienBabasse" target="_blank" rel="noopener">Ouvrir le site Babasse</a></p>
-      <p class="aide" id="https://reikotak.github.io/Babasse/"</p>
+      <p class="aide" id="sansLien">Le lien Babasse sera ajouté prochainement.</p>
     </div>
     <form id="formSvg" class="carte">
       <h2>Téléverser le SVG</h2>
       <p id="etatSvg" class="etat" role="status"></p>
       <label for="mail">Adresse mail</label>
-      <input type="email" id="mail" maxlength="254" required autocomplete="email">
+      <input type="email" id="mail" placeholder="ex : prenom.nom@exemple.fr" maxlength="254" required autocomplete="email">
       <label for="fichierSvg">Fichier SVG</label>
       <input type="file" id="fichierSvg" accept=".svg,image/svg+xml" required>
       <p class="aide">Fichier .svg, 5 Mo maximum. Un nouvel envoi remplace le précédent.</p>
@@ -267,9 +267,13 @@
   function afficherBabasse() {
     $('titreBabasse').textContent = nomKr(kr);
     const lienValide = /^https?:\/\//i.test(lienBabasse);
-    $('lienBabasse').hidden = !lienValide;
-    $('sansLien').hidden = lienValide;
-    if (lienValide) $('lienBabasse').href = lienBabasse;
+    // ces deux éléments sont facultatifs : la page fonctionne même si l'un d'eux est retiré
+    const lien = $('lienBabasse'), sansLien = $('sansLien');
+    if (lien) {
+      lien.hidden = !lienValide;
+      if (lienValide) lien.href = lienBabasse;
+    }
+    if (sansLien) sansLien.hidden = lienValide;
     $('etatSvg').textContent = kr.babasse ? '✅ SVG déjà téléversé' : "⚠️ Aucun SVG téléversé pour l'instant";
     $('etatSvg').classList.toggle('recu', kr.babasse);
   }
