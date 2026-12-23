@@ -55,6 +55,11 @@
   td button:not(.sec) { background:var(--erreur); border-color:var(--erreur); }
   .etat { margin:0 0 14px; padding:12px 14px; border-radius:8px; border:2px solid #b45309; background:#fff7ed; color:#8a3f06; font-weight:700; }
   .etat.recu { border-color:var(--ok); background:#e6f6ec; color:var(--accent); }
+  .intro { font-size:.92rem; line-height:1.45; }
+  .intro p { margin:0 0 8px; }
+  .intro ul { margin:0 0 8px; padding-left:20px; }
+  footer { text-align:center; color:var(--doux); font-size:.82rem; padding:8px 14px 24px; }
+  footer p { margin:4px 0; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -68,6 +73,14 @@
   <!-- 1. Créer ou continuer -->
   <form id="vueAccueil" class="carte">
         <h2>Créer ou continuer une &amp;KR</h2>
+    <div class="intro">
+      <p>Pour suivre votre &amp;KR, indiquez d'abord si vous êtes <strong>ancien</strong> ou <strong>wash</strong>.</p>
+      <ul>
+        <li><strong>Ancien :</strong> téléversez le fichier SVG de votre &amp;KR.</li>
+        <li><strong>Wash :</strong> renseignez l'avancement de votre &amp;KR.</li>
+      </ul>
+      <p>Si vous avez fait une erreur dans le num'ss, la Tabagn'ss, la prom'ss ou les options, prévenez un membre de la Strass C-ri.</p>
+    </div>
     <label for="profil">Je suis</label>
     <select id="profil" required>
       <option value="">Choisir…</option>
@@ -158,6 +171,10 @@
     </div>
   </section>
 </main>
+<footer>
+  <p>Usiné par (ᵗR)⁰Mïd-A(u)⁰’ss 133Li225, ZiC-ri 225</p>
+  <p>En cas de problème, contactez un membre de la <span style="white-space:nowrap">Strass C-ri</span>.</p>
+</footer>
 <div id="message" role="status" hidden></div>
 
 <script>
