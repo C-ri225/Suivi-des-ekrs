@@ -77,7 +77,7 @@
 <main id="main">
   <!-- 1. Créer ou continuer -->
   <form id="vueAccueil" class="carte">
-        <h2>Créer ou continuer une &amp;kr</h2>
+    <h2>Créer ou continuer une &amp;kr</h2>
     <div class="intro">
       <p>Pour suivre votre &amp;kr, indiquez d'abord si vous êtes <strong>ancien</strong> ou <strong>wash</strong>.</p>
       <ul>
@@ -251,14 +251,35 @@
   }
 
   /* ----- Créer / continuer ----- */
+  const statutExistence = $('statutExistence');
+  let minuteurVerif;
+  let requeteVerifId = 0;
+
   $('vueAccueil').addEventListener('submit', async ev => {
     ev.preventDefault();
     const bouton = ev.submitter || ev.target.querySelector('button');
     bouton.disabled = true;
     try {
-      const r = await appeler('ouvrirKr', {
-        num: $('num').value, tabagn: $('tabagn').value, prom: $('prom').value, options: $('options').value, profil: $('profil').value
-      });
+      const saisie = {
+        num: $('num').value,
+        tabagn: $('tabagn').value,
+        prom: $('prom').value,
+        options: $('options').value,
+        profil: $('profil').value
+      };
+
+      const verif = await appeler('verifierKr', saisie);
+      const existe = Boolean(verif && verif.existe);
+      const texteMessage = existe
+        ? 'Cette &kr existe déjà. Voulez-vous continuer pour l’ouvrir ?'
+        : "Cette &kr n'existe pas encore. Voulez-vous continuer pour la créer ?";
+
+      if (!confirm(texteMessage)) {
+        bouton.disabled = false;
+        return;
+      }
+
+      const r = await appeler('ouvrirKr', saisie);
       kr = r.kr;
       profil = $('profil').value;
       lienBabasse = r.lienBabasse;
@@ -268,53 +289,50 @@
       dire(r.nouvelle ? '&kr créée dans le tableur' : '&kr existante rouverte');
     } catch (e) { direErreur(e); lireEtat(); }
     bouton.disabled = false;
-    /* ----- Vérification en direct de l'existence ----- */
-const statutExistence = $('statutExistence');
-let minuteurVerif;
-let requeteVerifId = 0;
+  });
 
-function verifierExistenceKr() {
-  clearTimeout(minuteurVerif);
-  const num = $('num').value.trim();
-  const tabagn = $('tabagn').value.trim();
-  const prom = $('prom').value.trim();
-  const options = $('options').value.trim();
+  /* ----- Vérification en direct de l'existence ----- */
+  function verifierExistenceKr() {
+    clearTimeout(minuteurVerif);
+    const num = $('num').value.trim();
+    const tabagn = $('tabagn').value.trim();
+    const prom = $('prom').value.trim();
+    const options = $('options').value.trim();
 
-  if (!num || !tabagn || !prom) {
-    requeteVerifId++;
-    statutExistence.textContent = '';
-    statutExistence.className = 'aide';
-    return;
-  }
-
-  statutExistence.textContent = 'Vérification dans le tableur…';
-  statutExistence.className = 'aide';
-
-  const idAppel = ++requeteVerifId;
-  minuteurVerif = setTimeout(async () => {
-    try {
-      const res = await appeler('verifierKr', { num, tabagn, prom, options });
-      if (idAppel !== requeteVerifId) return;
-      if (res && res.existe) {
-        statutExistence.textContent = '✅ Cette &kr existe déjà : valider la rouvrira.';
-        statutExistence.className = 'aide existe';
-      } else {
-        statutExistence.textContent = 'ℹ️ Nouvelle &kr : valider la créera dans le tableur.';
-        statutExistence.className = 'aide nouvelle';
-      }
-    } catch (e) {
-      if (idAppel !== requeteVerifId) return;
+    if (!num || !tabagn || !prom) {
+      requeteVerifId++;
       statutExistence.textContent = '';
       statutExistence.className = 'aide';
+      return;
     }
-  }, 350);
-}
 
-for (const id of ['num', 'tabagn', 'prom', 'options']) {
-  $(id).addEventListener('input', verifierExistenceKr);
-  $(id).addEventListener('change', verifierExistenceKr);
-}
-  });
+    statutExistence.textContent = 'Vérification dans le tableur…';
+    statutExistence.className = 'aide';
+
+    const idAppel = ++requeteVerifId;
+    minuteurVerif = setTimeout(async () => {
+      try {
+        const res = await appeler('verifierKr', { num, tabagn, prom, options });
+        if (idAppel !== requeteVerifId) return;
+        if (res && res.existe) {
+          statutExistence.textContent = '✅ Cette &kr existe déjà : valider la rouvrira.';
+          statutExistence.className = 'aide existe';
+        } else {
+          statutExistence.textContent = 'ℹ️ Nouvelle &kr : valider la créera dans le tableur.';
+          statutExistence.className = 'aide nouvelle';
+        }
+      } catch (e) {
+        if (idAppel !== requeteVerifId) return;
+        statutExistence.textContent = '';
+        statutExistence.className = 'aide';
+      }
+    }, 350);
+  }
+
+  for (const id of ['num', 'tabagn', 'prom', 'options']) {
+    $(id).addEventListener('input', verifierExistenceKr);
+    $(id).addEventListener('change', verifierExistenceKr);
+  }
 
   /* Onglet Anciens activé ou non (réglé par l'admin) */
   function afficherEtatAnciens(actif) {
@@ -416,15 +434,15 @@ for (const id of ['num', 'tabagn', 'prom', 'options']) {
   }
 
   const autreKr = () => {
-  kr = null;
-  requeteVerifId++;
-  clearTimeout(minuteurVerif);
-  statutExistence.textContent = '';
-  statutExistence.className = 'aide';
-  $('vueAccueil').reset();
-  montrer('vueAccueil');
-  lireEtat();
-};
+    kr = null;
+    requeteVerifId++;
+    clearTimeout(minuteurVerif);
+    statutExistence.textContent = '';
+    statutExistence.className = 'aide';
+    $('vueAccueil').reset();
+    montrer('vueAccueil');
+    lireEtat();
+  };
   $('btnRetour').addEventListener('click', autreKr);
   $('btnRetourBabasse').addEventListener('click', autreKr);
 
