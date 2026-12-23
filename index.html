@@ -83,6 +83,12 @@
   color:#a61d19;
   border:1px solid #f2a6a0;
 }
+#statutExistence.attente {
+  display:block;
+  background:#e8f1fd;
+  color:#154c9e;
+  border:1px solid #9ec0f2;
+}
 </style>
 </head>
 <body>
@@ -332,8 +338,8 @@
         }
       } catch (e) {
         if (idAppel !== requeteVerifId) return;
-        statutExistence.textContent = '';
-        statutExistence.className = '';
+        statutExistence.textContent = 'En attente de vérification';
+        statutExistence.className = 'attente';
       }
     }, 350);
   }
